@@ -18,7 +18,8 @@
 /out/
 
 # large assets
-/public/books/
+/public/books/*
+!/public/books/README.md
 
 # production
 /build
