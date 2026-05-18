@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Header from "@/components/Header";
+import PillNav from "@/components/PillNav";
 import Footer from "@/components/Footer";
 import AuroraBackground from "@/components/AuroraBackground";
 import Providers from "@/components/Providers";
@@ -34,12 +34,21 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col relative pb-16">
         <Providers>
           <AuroraBackground />
-          <Header />
+          <PillNav
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'About', href: '/about' },
+              { label: 'Projects', href: '/projects' },
+              { label: 'Library', href: '/library' },
+              { label: 'Gallery', href: '/gallery' },
+              { label: 'API', href: '/api' },
+            ]}
+          />
           <main className="flex-1 relative">{children}</main>
           <Footer />
         </Providers>
