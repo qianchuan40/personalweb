@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AuroraBackground from "@/components/AuroraBackground";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,11 +36,13 @@ export default function RootLayout({
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col relative">
-        <AuroraBackground />
-        <Header />
-        <main className="flex-1 relative">{children}</main>
-        <Footer />
+      <body className="min-h-full flex flex-col relative pb-16">
+        <Providers>
+          <AuroraBackground />
+          <Header />
+          <main className="flex-1 relative">{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

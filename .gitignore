@@ -40,6 +40,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Claude Code
+.claude/
+
+# User uploads (too large for git)
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

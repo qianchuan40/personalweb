@@ -1,9 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, useEffect } from "react";
 import SpotlightCard from "@/components/SpotlightCard";
 import ParticleGrid from "@/components/ParticleGrid";
-import { fadeUp, stagger } from "@/lib/animations";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 const projects = [
   {
@@ -62,31 +62,53 @@ const categoryColors: Record<string, string> = {
 };
 
 export default function Projects() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const els = sectionRef.current!.querySelectorAll<HTMLElement>("[data-anim]");
+      gsap.fromTo(
+        els,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 90%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={stagger(0.08)}
+    <div
+      ref={sectionRef}
       className="relative px-4 sm:px-6 pt-16 sm:pt-20 pb-16 sm:pb-20 mx-auto max-w-5xl"
     >
       <ParticleGrid className="opacity-30" />
 
       <div className="relative">
-        <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl font-bold tracking-tight">
+        <h1 data-anim className="text-3xl sm:text-4xl font-bold tracking-tight">
           项目
-        </motion.h1>
-        <motion.p variants={fadeUp} className="mt-3 text-muted">
+        </h1>
+        <p data-anim className="mt-3 text-muted">
           从 0 到 1，把想法变成产品。
-        </motion.p>
+        </p>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {projects.map((p) => (
-            <motion.article key={p.title} variants={fadeUp}>
+            <article key={p.title} data-anim>
               <SpotlightCard
                 glowColor={p.glow}
                 className={`rounded-2xl border bg-card overflow-hidden ${p.border}`}
               >
-                {/* Accent bar */}
                 <div className={`h-1.5 bg-gradient-to-r ${p.accent}`} />
 
                 <div className="p-6">
@@ -128,10 +150,10 @@ export default function Projects() {
                   </div>
                 </div>
               </SpotlightCard>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

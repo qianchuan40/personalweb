@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, useEffect } from "react";
+import { gsap } from "@/lib/gsap";
 
 interface Props {
   children: string;
@@ -17,32 +18,41 @@ export default function GlowText({
   delay = 0,
   glow = true,
 }: Props) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ref.current!.children,
+        { opacity: 0, y: 8, filter: "blur(4px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 0.4,
+          stagger: 0.03,
+          delay,
+          ease: "power3.out",
+        }
+      );
+    }, ref);
+    return () => ctx.revert();
+  }, [children, delay]);
+
   const chars = children.split("");
+  const glowStyle = glow
+    ? {
+        textShadow:
+          "0 0 12px rgba(139,92,246,0.4), 0 0 2px rgba(139,92,246,0.2)",
+      }
+    : undefined;
 
   return (
-    <Tag className={className} aria-label={children}>
+    <Tag ref={ref as never} className={className} aria-label={children}>
       {chars.map((char, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{
-            duration: 0.4,
-            delay: delay + i * 0.03,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="inline-block"
-          style={
-            glow
-              ? {
-                  textShadow:
-                    "0 0 12px rgba(139,92,246,0.4), 0 0 2px rgba(139,92,246,0.2)",
-                }
-              : undefined
-          }
-        >
+        <span key={i} className="inline-block" style={glowStyle}>
           {char === " " ? " " : char}
-        </motion.span>
+        </span>
       ))}
     </Tag>
   );

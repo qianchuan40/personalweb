@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, useEffect } from "react";
 import SpotlightCard from "@/components/SpotlightCard";
-import { fadeUp, stagger } from "@/lib/animations";
+import { gsap } from "@/lib/gsap";
 
 const skillGroups = [
   {
@@ -33,18 +33,47 @@ const timeline = [
 ];
 
 export default function About() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const skillTagsRef = useRef<HTMLSpanElement[]>([]);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const els = sectionRef.current!.children;
+      gsap.fromTo(
+        els,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power3.out" }
+      );
+    }, sectionRef);
+
+    // Hover effect for skill tags
+    skillTagsRef.current.forEach((el) => {
+      if (!el) return;
+      el.addEventListener("mouseenter", () => {
+        gsap.to(el, { scale: 1.05, y: -1, boxShadow: "0 0 12px rgba(139,92,246,0.3)", duration: 0.2 });
+      });
+      el.addEventListener("mouseleave", () => {
+        gsap.to(el, { scale: 1, y: 0, boxShadow: "0 0 0px rgba(139,92,246,0)", duration: 0.2 });
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  const setSkillRef = (el: HTMLSpanElement | null, i: number) => {
+    skillTagsRef.current[i] = el!;
+  };
+
+  let skillIdx = 0;
+
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={stagger(0.08)}
+    <div
+      ref={sectionRef}
       className="px-4 sm:px-6 pt-16 sm:pt-20 pb-16 sm:pb-20 mx-auto max-w-3xl"
     >
-      <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl font-bold tracking-tight">
-        关于我
-      </motion.h1>
+      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">关于我</h1>
 
-      <motion.section variants={fadeUp} className="mt-8 space-y-4 text-muted leading-relaxed">
+      <section className="mt-8 space-y-4 text-muted leading-relaxed">
         <p>
           计算机专业在读，全栈方向。当前阶段的核心任务只有一个：
           <span className="text-foreground font-medium">打好基础，做出产品。</span>
@@ -56,33 +85,36 @@ export default function About() {
         <p>
           相信"做出来"比"想清楚"更重要。每周 40 小时以上的投入，正在积累第一批拿得出手的作品。
         </p>
-      </motion.section>
+      </section>
 
       {/* Skills */}
-      <motion.section variants={fadeUp} className="mt-14">
+      <section className="mt-14">
         <h2 className="text-xl font-semibold tracking-tight">技能</h2>
         <div className="mt-4 space-y-3">
           {skillGroups.map((group) => (
             <div key={group.label} className="flex items-start gap-3">
               <span className="text-xs text-muted w-20 shrink-0 pt-1">{group.label}</span>
               <div className="flex flex-wrap gap-1.5">
-                {group.items.map((skill) => (
-                  <motion.span
-                    key={skill}
-                    whileHover={{ scale: 1.05, y: -1, boxShadow: "0 0 12px rgba(139,92,246,0.3)" }}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-default ${group.color}`}
-                  >
-                    {skill}
-                  </motion.span>
-                ))}
+                {group.items.map((skill) => {
+                  const idx = skillIdx++;
+                  return (
+                    <span
+                      key={skill}
+                      ref={(el) => setSkillRef(el, idx)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-default ${group.color}`}
+                    >
+                      {skill}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ))}
         </div>
-      </motion.section>
+      </section>
 
       {/* Tools */}
-      <motion.section variants={fadeUp} className="mt-12">
+      <section className="mt-12">
         <h2 className="text-xl font-semibold tracking-tight">常用工具</h2>
         <SpotlightCard className="mt-3 rounded-2xl border border-border/40 bg-card p-5">
           <div className="flex flex-wrap gap-2">
@@ -96,10 +128,10 @@ export default function About() {
             ))}
           </div>
         </SpotlightCard>
-      </motion.section>
+      </section>
 
       {/* Timeline */}
-      <motion.section variants={fadeUp} className="mt-14">
+      <section className="mt-14">
         <h2 className="text-xl font-semibold tracking-tight">经历</h2>
         <div className="mt-5 relative">
           <div className="absolute left-2.5 top-0 bottom-0 w-px bg-border/60" />
@@ -126,16 +158,16 @@ export default function About() {
             ))}
           </ul>
         </div>
-      </motion.section>
+      </section>
 
       {/* Interests */}
-      <motion.section variants={fadeUp} className="mt-14">
+      <section className="mt-14">
         <h2 className="text-xl font-semibold tracking-tight">兴趣</h2>
         <p className="mt-3 text-muted leading-relaxed">
           IoT 智能硬件 · Web 全栈开发 · 开源贡献 · 用技术解决身边真实问题。
           相信每个开发者都应该有自己的"车库项目"。
         </p>
-      </motion.section>
-    </motion.div>
+      </section>
+    </div>
   );
 }

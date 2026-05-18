@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useRef, useEffect, useState } from "react";
 import Typewriter from "@/components/Typewriter";
 import GlowText from "@/components/GlowText";
 import SpotlightCard from "@/components/SpotlightCard";
 import ParticleGrid from "@/components/ParticleGrid";
-import { fadeUp, stagger } from "@/lib/animations";
-import { useEffect, useState } from "react";
+import PhotoCarousel from "@/components/PhotoCarousel";
+import TodoFAB from "@/components/TodoFAB";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 const projects = [
   {
@@ -35,11 +36,113 @@ const projects = [
 
 export default function Home() {
   const [showIntro, setShowIntro] = useState(false);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const heroTextRef = useRef<HTMLDivElement>(null);
+  const projectsRef = useRef<HTMLDivElement>(null);
+  const blogRef = useRef<HTMLDivElement>(null);
+  const photosRef = useRef<HTMLDivElement>(null);
 
+  // Fetch photos for carousel
+  useEffect(() => {
+    fetch("/api/upload")
+      .then((r) => r.json())
+      .then((data: string[]) => setPhotos(data))
+      .catch(() => {});
+  }, []);
+
+  // Delay hero text reveal (after Typewriter finishes)
   useEffect(() => {
     const timer = setTimeout(() => setShowIntro(true), 3200);
     return () => clearTimeout(timer);
   }, []);
+
+  // Hero text fade in
+  useEffect(() => {
+    if (!showIntro || !heroTextRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        heroTextRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }
+      );
+    }, heroTextRef);
+    return () => ctx.revert();
+  }, [showIntro]);
+
+  // Projects scroll animation
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const cards = projectsRef.current?.querySelectorAll<HTMLElement>("[data-card]");
+      if (!cards?.length) return;
+
+      gsap.fromTo(
+        cards,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: projectsRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }, projectsRef);
+    return () => ctx.revert();
+  }, []);
+
+  // Blog + Contact scroll animation
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const els = blogRef.current?.querySelectorAll<HTMLElement>("[data-anim]");
+      if (!els?.length) return;
+
+      gsap.fromTo(
+        els,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: blogRef.current,
+            start: "top 90%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }, blogRef);
+    return () => ctx.revert();
+  }, []);
+
+  // Photos section animation
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (!photosRef.current) return;
+      gsap.fromTo(
+        photosRef.current,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: photosRef.current,
+            start: "top 90%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }, photosRef);
+    return () => ctx.revert();
+  }, [photos.length]);
 
   return (
     <>
@@ -57,21 +160,13 @@ export default function Home() {
           </SpotlightCard>
 
           {/* Text panel */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: showIntro ? 1 : 0 }}
-            transition={{ duration: 0.6 }}
-          >
+          <div ref={heroTextRef} style={{ opacity: 0 }}>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
               <GlowText as="span" className="text-foreground">
                 全栈开发者
               </GlowText>
               <br />
-              <GlowText
-                as="span"
-                className="text-accent"
-                delay={0.5}
-              >
+              <GlowText as="span" className="text-accent" delay={0.5}>
                 从硬件到云端
               </GlowText>
             </h1>
@@ -94,33 +189,34 @@ export default function Home() {
                 了解更多
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
+      {/* Personal Photos */}
+      {photos.length > 0 && (
+        <section ref={photosRef} className="px-4 sm:px-6 py-14 sm:py-20 mx-auto max-w-5xl">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-8">
+            <GlowText as="span" delay={0} glow={false}>
+              个人瞬间
+            </GlowText>
+          </h2>
+          <PhotoCarousel photos={photos.slice(0, 6)} />
+        </section>
+      )}
+
       {/* Projects */}
-      <section className="relative px-4 sm:px-6 py-14 sm:py-20">
+      <section ref={projectsRef} className="relative px-4 sm:px-6 py-14 sm:py-20">
         <ParticleGrid />
         <div className="relative mx-auto max-w-5xl">
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            className="text-xl sm:text-2xl font-semibold tracking-tight"
-          >
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
             <GlowText as="span" delay={0} glow={false}>
               精选项目
             </GlowText>
-          </motion.h2>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger(0.08)}
-            className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          </h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
-              <motion.div key={p.title} variants={fadeUp}>
+              <div key={p.title} data-card>
                 <Link href={p.href} className="block">
                   <SpotlightCard
                     glowColor={p.glow}
@@ -135,48 +231,55 @@ export default function Home() {
                     </p>
                   </SpotlightCard>
                 </Link>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Blog + Contact */}
-      <section className="px-4 sm:px-6 py-14 sm:py-20 mx-auto max-w-5xl">
+      <section ref={blogRef} className="px-4 sm:px-6 py-14 sm:py-20 mx-auto max-w-5xl">
         <div className="grid sm:grid-cols-2 gap-10">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <div data-anim>
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
               最近文章
             </h2>
             <p className="mt-3 text-muted">
               技术笔记和项目复盘即将上线。
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
+          <div data-anim>
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
               来聊聊
             </h2>
             <p className="mt-3 text-muted">
               对物联网、Web 开发感兴趣？欢迎交流。
             </p>
-            <a
-              href="mailto:qianchuan40@github"
-              className="inline-flex items-center mt-3 text-sm text-accent hover:text-accent-hover transition-colors"
-            >
-              qianchuan40@github →
-            </a>
-          </motion.div>
+            <div className="mt-4 flex items-center gap-4">
+              <a
+                href="mailto:qianchuan40@github"
+                className="text-sm text-accent hover:text-accent-hover transition-colors"
+              >
+                qianchuan40@github →
+              </a>
+              <a
+                href="https://github.com/qianchuan40"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground transition-colors"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+                GitHub
+              </a>
+            </div>
+          </div>
         </div>
       </section>
+
+      <TodoFAB />
     </>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import SpotlightCard from "@/components/SpotlightCard";
-import { fadeUp, stagger } from "@/lib/animations";
+import { gsap } from "@/lib/gsap";
 
 const categories = [
   { slug: "english", title: "英语学习", description: "新概念英语系列", count: 4, icon: "📖" },
@@ -12,23 +12,31 @@ const categories = [
 ];
 
 export default function Library() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const els = sectionRef.current!.children;
+      gsap.fromTo(
+        els,
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power3.out" }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={stagger()}
+    <div
+      ref={sectionRef}
       className="px-4 sm:px-6 pt-16 sm:pt-20 pb-16 sm:pb-20 mx-auto max-w-5xl"
     >
-      <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl font-bold tracking-tight">
-        资料库
-      </motion.h1>
-      <motion.p variants={fadeUp} className="mt-3 text-muted">
-        PDF 图书资料，按分类整理。
-      </motion.p>
+      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">资料库</h1>
+      <p className="mt-3 text-muted">PDF 图书资料，按分类整理。</p>
 
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((c) => (
-          <motion.div key={c.slug} variants={fadeUp}>
+          <div key={c.slug}>
             <Link href={`/library/${c.slug}`} className="block">
               <SpotlightCard className="rounded-2xl border border-border/30 bg-card p-6">
                 <span className="text-3xl">{c.icon}</span>
@@ -39,9 +47,9 @@ export default function Library() {
                 <p className="mt-2 text-xs text-muted">{c.count} 本 PDF</p>
               </SpotlightCard>
             </Link>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

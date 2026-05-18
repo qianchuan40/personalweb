@@ -1,7 +1,27 @@
+"use client";
+
+import { useSettings } from "@/lib/settings-context";
+
 export default function AuroraBackground() {
+  const { settings } = useSettings();
+  const { backgroundImage, backgroundBlur } = settings;
+
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Blob 1 — violet */}
+      {/* Custom background image */}
+      {backgroundImage && (
+        <div className="absolute inset-0">
+          <img
+            src={backgroundImage}
+            alt=""
+            className="w-full h-full object-cover"
+            style={{ filter: `blur(${backgroundBlur}px)` }}
+          />
+          <div className="absolute inset-0 bg-background/60" />
+        </div>
+      )}
+
+      {/* Aurora blobs (always shown, overlaid on custom bg if any) */}
       <div
         className="absolute w-[600px] h-[600px] rounded-full opacity-20"
         style={{
@@ -12,7 +32,6 @@ export default function AuroraBackground() {
           animation: "aurora-1 12s ease-in-out infinite",
         }}
       />
-      {/* Blob 2 — cyan */}
       <div
         className="absolute w-[500px] h-[500px] rounded-full opacity-15"
         style={{
@@ -23,7 +42,6 @@ export default function AuroraBackground() {
           animation: "aurora-2 14s ease-in-out infinite",
         }}
       />
-      {/* Blob 3 — deep purple */}
       <div
         className="absolute w-[700px] h-[700px] rounded-full opacity-12"
         style={{
